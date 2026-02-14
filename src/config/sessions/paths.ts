@@ -59,10 +59,20 @@ function resolvePathWithinSessionsDir(sessionsDir: string, candidate: string): s
   const resolvedBase = path.resolve(sessionsDir);
   const resolvedCandidate = path.resolve(resolvedBase, trimmed);
   const relative = path.relative(resolvedBase, resolvedCandidate);
-  if (relative.startsWith("..") || path.isAbsolute(relative)) {
-    throw new Error("Session file path must be within sessions directory");
+  if (!relative.startsWith("..") && !path.isAbsolute(relative)) {
+    return resolvedCandidate;
   }
-  return resolvedCandidate;
+  // In multi-agent setups, session files may live under a sibling agent's
+  // sessions directory.  Accept absolute paths that fall within the state
+  // root (the common ancestor of all agent directories).
+  if (path.isAbsolute(trimmed)) {
+    const stateDir = resolveStateDir();
+    const relToState = path.relative(stateDir, trimmed);
+    if (!relToState.startsWith("..") && !path.isAbsolute(relToState)) {
+      return trimmed;
+    }
+  }
+  throw new Error("Session file path must be within sessions directory");
 }
 
 export function resolveSessionTranscriptPathInDir(

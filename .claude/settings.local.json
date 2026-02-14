@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sudo lsof:*)",
+      "Bash(sudo kill:*)",
+      "Bash(sg docker:*)"
+    ]
+  }
+}

@@ -28,6 +28,10 @@ describe("resolveStorePath", () => {
 });
 
 describe("session path safety", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("validates safe session IDs", () => {
     expect(validateSessionId("sess-1")).toBe("sess-1");
     expect(validateSessionId("ABC_123.hello")).toBe("ABC_123.hello");
@@ -57,6 +61,20 @@ describe("session path safety", () => {
     expect(() =>
       resolveSessionFilePath("sess-1", { sessionFile: "/etc/passwd" }, { sessionsDir }),
     ).toThrow(/within sessions directory/);
+  });
+
+  it("accepts absolute sessionFile paths within the state dir (multi-agent)", () => {
+    vi.stubEnv("OPENCLAW_STATE_DIR", "/tmp/openclaw");
+    const sessionsDir = "/tmp/openclaw/agents/main/sessions";
+    const ownerSessionFile = "/tmp/openclaw/agents/owner/sessions/abc123.jsonl";
+
+    const resolved = resolveSessionFilePath(
+      "sess-1",
+      { sessionFile: ownerSessionFile },
+      { sessionsDir },
+    );
+
+    expect(resolved).toBe(ownerSessionFile);
   });
 
   it("accepts sessionFile candidates within the sessions dir", () => {
