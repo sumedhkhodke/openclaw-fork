@@ -1,4 +1,5 @@
 {
+  "terminal.integrated.scrollback": 50000,
   "editor.formatOnSave": true,
   "files.insertFinalNewline": true,
   "files.trimFinalNewlines": true,
